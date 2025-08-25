@@ -1,0 +1,80 @@
+import java.util.HashSet;
+import java.util.Set;
+
+public class RegistroVacunacion {
+
+    public static void main(String[] args) {
+        // Generar 500 personas ficticias con identificadores únicos
+        Set<String> personas = crearPersonasFicticias(500);
+
+        // Asignar vacunación con Pfizer y AstraZeneca usando un método personalizado
+        Set<String> vacunadosPfizer = seleccionarVacunados(personas, 75, 0);    // primeros 75
+        Set<String> vacunadosAstra = seleccionarVacunados(personas, 75, 50);    // 50-124, solapamiento 25
+
+        // Calcular ciudadanos que no se han vacunado
+        Set<String> sinVacuna = new HashSet<>(personas);
+        sinVacuna.removeAll(vacunadosPfizer);
+        sinVacuna.removeAll(vacunadosAstra);
+
+        // Ciudadanos con ambas vacunas
+        Set<String> ambasDosis = new HashSet<>(vacunadosPfizer);
+        ambasDosis.retainAll(vacunadosAstra);
+
+        // Ciudadanos que solo recibieron Pfizer
+        Set<String> soloPfizer = new HashSet<>(vacunadosPfizer);
+        soloPfizer.removeAll(vacunadosAstra);
+
+        // Ciudadanos que solo recibieron AstraZeneca
+        Set<String> soloAstra = new HashSet<>(vacunadosAstra);
+        soloAstra.removeAll(vacunadosPfizer);
+
+        // Mostrar todos los listados
+        imprimirListado("Personas sin vacunación", sinVacuna);
+        imprimirListado("Personas con ambas dosis", ambasDosis);
+        imprimirListado("Personas solo Pfizer", soloPfizer);
+        imprimirListado("Personas solo AstraZeneca", soloAstra);
+    }
+
+    // Método personalizado para generar identificadores de personas
+    private static Set<String> crearPersonasFicticias(int total) {
+        Set<String> resultado = new HashSet<>();
+        for (int i = 1; i <= total; i++) {
+            resultado.add(String.format("Persona_%03d", i));
+        }
+        return resultado;
+    }
+
+    // Método personalizado para asignar vacunados con control de solapamiento
+    private static Set<String> seleccionarVacunados(Set<String> personas, int cantidad, int inicio) {
+        Set<String> seleccionados = new HashSet<>();
+        int contador = 0;
+        for (String persona : personas) {
+            if (contador >= inicio && seleccionados.size() < cantidad) {
+                seleccionados.add(persona);
+            }
+            contador++;
+            if (seleccionados.size() == cantidad) break;
+        }
+        return seleccionados;
+    }
+
+    // Método para imprimir los conjuntos de manera legible en bloques de 5
+    private static void imprimirListado(String titulo, Set<String> conjunto) {
+        System.out.println("\n--- " + titulo + " (" + conjunto.size() + ") ---");
+        int contador = 0;
+        StringBuilder bloque = new StringBuilder();
+        for (String elemento : conjunto) {
+            bloque.append(elemento).append(", ");
+            contador++;
+            if (contador % 5 == 0) {
+                System.out.println(bloque.toString());
+                bloque.setLength(0);
+            }
+        }
+        if (bloque.length() > 0) {
+            System.out.println(bloque.toString());
+        }
+    }
+}
+
+
